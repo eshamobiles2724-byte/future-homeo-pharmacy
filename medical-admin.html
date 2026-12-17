@@ -1,0 +1,43 @@
+
+<label>Product Image</label>
+<input type="file" id="productImage" accept="image/*" onchange="previewProductImage(event)">
+<img id="productPreview" style="width:120px;height:120px;object-fit:contain;display:none;margin-top:10px;border-radius:10px">
+function previewProductImage(event){
+const file=event.target.files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){
+alert("Please select an image");
+return;
+}
+const reader=new FileReader();
+reader.onload=function(){
+productPreview.src=reader.result;
+productPreview.style.display="block";
+};
+reader.readAsDataURL(file);
+}
+
+function addProduct(){
+let name=pname.value.trim();
+let m=Number(mrp.value);
+let p=Number(selling.value);
+let s=Number(stock.value);
+let image=productPreview.src;
+
+if(!name||m<=0||p<0||p>m||s<0||!image){
+alert("Enter product details and upload image");
+return;
+}
+
+products.push({name,m,p,s,image});
+
+productList.innerHTML=products.map(x=>
+`<tr>
+<td><img src="${x.image}" width="55" height="55" style="object-fit:contain"><br>${escapeHTML(x.name)}</td>
+<td>₹${x.m}</td>
+<td>₹${x.p.toFixed(2)}</td>
+<td>${x.s}</td>
+</tr>`).join("");
+
+productsCount.textContent=products.length;
+}
