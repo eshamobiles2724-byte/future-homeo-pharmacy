@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retailer Dashboard - Future Homeo Pharmacy</title>
+<style>
+body{font-family:Arial;margin:0;background:#f2f6f5;color:#18352d}
+header{background:#087b58;color:white;padding:20px}
+main{padding:18px;max-width:900px;margin:auto}
+.card{background:white;padding:16px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
+button{background:#087b58;color:white;border:0;padding:10px 15px;border-radius:7px}
+input{padding:10px;width:90%;margin:8px 0}
+.price{color:#087b58;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h2>Future Homeo Pharmacy</h2>
+<p>Retail Medical Customer Dashboard</p>
+</header>
+<main>
+<div class="card">
+<h3>Welcome, Retailer!</h3>
+<p>Browse medicines and wholesale products.</p>
+</div>
+
+<div class="card">
+<h3>Search Medicines</h3>
+<input id="search" placeholder="Search medicine name..." oninput="showProducts()">
+</div>
+
+<h3>Available Products</h3>
+<div id="products"></div>
+
+<div class="card">
+<h3>My Orders</h3>
+<div id="orders">No demo orders yet.</div>
+</div>
+
+<div class="card">
+<h3>Purchase History</h3>
+<p>Your purchase history will appear here.</p>
+</div>
+</main>
+
+<script>
+const products=[
+{name:"Homeopathic Medicine A",price:100,mrp:120},
+{name:"Homeopathic Medicine B",price:150,mrp:180},
+{name:"Homeopathic Medicine C",price:200,mrp:240}
+];
+
+let orders=[];
+
+function showProducts(){
+let search=document.getElementById("search").value.toLowerCase();
+let list=products.filter(p=>p.name.toLowerCase().includes(search));
+document.getElementById("products").innerHTML=list.map((p,i)=>`
+<div class="card">
+<h3>${p.name}</h3>
+<p>MRP: ₹${p.mrp}</p>
+<p class="price">Wholesale Price: ₹${p.price}</p>
+<button onclick="placeOrder('${p.name}')">Place Order</button>
+</div>`).join("");
+}
+
+function placeOrder(name){
+orders.push(name);
+document.getElementById("orders").innerHTML=
+orders.map((o,i)=>`<p>${i+1}. ${o} - Demo Order Placed</p>`).join("");
+alert("Demo order placed!");
+}
+
+showProducts();
+</script>
+</body>
+</html>
