@@ -1,8 +1,101 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical Admin - Future Homeo Pharmacy</title>
+<style>
+body{margin:0;font-family:Arial;background:#f1f6f3;color:#243b32}
+header{background:#087b58;color:white;padding:20px}
+main{padding:15px;max-width:900px;margin:auto}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#e3f5ec;padding:12px;text-align:center;border-radius:9px}
+input,select{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#087b58;color:white;border:0;padding:12px 16px;border-radius:7px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+img{width:65px;height:65px;object-fit:contain}
+.small{font-size:12px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Future Homeo Pharmacy</h2>
+<p>Medical Admin Dashboard</p>
+</header>
+
+<main>
+<div class="stats">
+<div class="stat"><h2 id="shopCount">0</h2>Medical Shops</div>
+<div class="stat"><h2 id="orderCount">0</h2>Total Orders</div>
+<div class="stat"><h2 id="productCount">0</h2>Products</div>
+</div>
+
+<div class="card">
+<h3>Add New Medicine</h3>
+
 <label>Product Image</label>
-<input type="file" id="productImage" accept="image/*" onchange="previewProductImage(event)">
-<img id="productPreview" style="width:120px;height:120px;object-fit:contain;display:none;margin-top:10px;border-radius:10px">
-function previewProductImage(event){
+<input type="file" id="productImage" accept="image/*" onchange="previewImage(event)">
+<img id="preview" style="display:none">
+
+<label>Medicine Name</label>
+<input id="medicineName" placeholder="Enter medicine name">
+
+<label>Category</label>
+<input id="category" placeholder="Enter category">
+
+<label>MRP (₹)</label>
+<input type="number" id="mrp" placeholder="Enter MRP">
+
+<label>Wholesale Selling Price (₹)</label>
+<input type="number" id="price" placeholder="Enter selling price">
+
+<label>Stock Quantity</label>
+<input type="number" id="stock" placeholder="Enter stock">
+
+<p>Discount: <b id="discount">0%</b></p>
+
+<button onclick="addProduct()">Add Product</button>
+</div>
+
+<div class="card">
+<h3>Products & Reports</h3>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Medicine</th>
+<th>MRP</th>
+<th>Price</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody id="productList"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Order Management</h3>
+<p id="orderMessage">No orders received yet.</p>
+<p class="small">Retailer orders will appear here after backend connection.</p>
+</div>
+
+<div class="card">
+<h3>Invoice & GST</h3>
+<p>Invoice generation will be connected to the backend in the next stage.</p>
+</div>
+</main>
+
+<script>
+let products=[];
+let selectedImage="";
+
+function previewImage(event){
 const file=event.target.files[0];
 if(!file)return;
 if(!file.type.startsWith("image/")){
@@ -10,34 +103,71 @@ alert("Please select an image");
 return;
 }
 const reader=new FileReader();
-reader.onload=function(){
-productPreview.src=reader.result;
-productPreview.style.display="block";
+reader.onload=function(e){
+selectedImage=e.target.result;
+const img=document.getElementById("preview");
+img.src=selectedImage;
+img.style.display="block";
 };
 reader.readAsDataURL(file);
 }
 
-function addProduct(){
-let name=pname.value.trim();
-let m=Number(mrp.value);
-let p=Number(selling.value);
-let s=Number(stock.value);
-let image=productPreview.src;
+function calculateDiscount(){
+const mrp=Number(document.getElementById("mrp").value);
+const price=Number(document.getElementById("price").value);
+let discount=mrp>0&&price>=0?((mrp-price)/mrp)*100:0;
+document.getElementById("discount").textContent=discount.toFixed(2)+"%";
+}
+document.getElementById("mrp").addEventListener("input",calculateDiscount);
+document.getElementById("price").addEventListener("input",calculateDiscount);
 
-if(!name||m<=0||p<0||p>m||s<0||!image){
-alert("Enter product details and upload image");
+function addProduct(){
+const name=document.getElementById("medicineName").value.trim();
+const category=document.getElementById("category").value.trim();
+const mrp=Number(document.getElementById("mrp").value);
+const price=Number(document.getElementById("price").value);
+const stock=Number(document.getElementById("stock").value);
+
+if(!name||!category||!selectedImage||!document.getElementById("mrp").value||!document.getElementById("price").value||!document.getElementById("stock").value){
+alert("Please fill all details and select an image");
+return;
+}
+if(mrp<=0||price<0||price>mrp||stock<0){
+alert("Please enter valid prices and stock");
 return;
 }
 
-products.push({name,m,p,s,image});
-
-productList.innerHTML=products.map(x=>
-`<tr>
-<td><img src="${x.image}" width="55" height="55" style="object-fit:contain"><br>${escapeHTML(x.name)}</td>
-<td>₹${x.m}</td>
-<td>₹${x.p.toFixed(2)}</td>
-<td>${x.s}</td>
-</tr>`).join("");
-
-productsCount.textContent=products.length;
+products.push({name,category,mrp,price,stock,image:selectedImage});
+showProducts();
+document.getElementById("medicineName").value="";
+document.getElementById("category").value="";
+document.getElementById("mrp").value="";
+document.getElementById("price").value="";
+document.getElementById("stock").value="";
+document.getElementById("productImage").value="";
+document.getElementById("preview").style.display="none";
+selectedImage="";
+calculateDiscount();
 }
+
+function showProducts(){
+document.getElementById("productList").innerHTML=products.map(p=>`
+<tr>
+<td><img src="${p.image}" alt="Product"></td>
+<td>${escapeHTML(p.name)}<br><small>${escapeHTML(p.category)}</small></td>
+<td>₹${p.mrp}</td>
+<td>₹${p.price}</td>
+<td>${p.stock}</td>
+</tr>`).join("");
+document.getElementById("productCount").textContent=products.length;
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+</script>
+</body>
+</html>
