@@ -99,3 +99,46 @@ document.getElementById("message").textContent =
 
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Homeo Pharmacy Login</title>
+<style>
+body{font-family:Arial;background:#eaf4ef;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
+.box{background:white;padding:28px;border-radius:15px;width:85%;max-width:380px;text-align:center;box-shadow:0 3px 15px #bbb}
+h2{color:#087b58}
+select,button{width:100%;padding:13px;margin-top:15px;border-radius:8px;font-size:16px}
+select{border:1px solid #aaa}
+button{background:#087b58;color:white;border:0}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Future Homeo Pharmacy</h2>
+<p>Welcome! Select your account type</p>
+
+<select id="role">
+<option value="">Select Login Role</option>
+<option value="super-admin.html">Super Admin</option>
+<option value="medical-admin.html">Medical Admin</option>
+<option value="retailer.html">Retail Medical Customer</option>
+</select>
+
+<button onclick="login()">Continue</button>
+<p>Wholesale Homeopathy Medicine Portal</p>
+</div>
+
+<script>
+function login(){
+let page=document.getElementById("role").value;
+if(!page){
+alert("Please select your login role");
+return;
+}
+window.location.href=page;
+}
+</script>
+</body>
+</html>
