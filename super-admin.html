@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Homeo Pharmacy - Super Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#18334b}
+header{background:#075b91;color:white;padding:20px}
+header h2{margin:0}
+nav{display:flex;gap:10px;overflow:auto;background:#06446d;padding:12px}
+nav a{color:white;text-decoration:none;white-space:nowrap;padding:8px}
+main{padding:16px;max-width:950px;margin:auto}
+.card{background:white;padding:18px;border-radius:12px;margin:15px 0;box-shadow:0 2px 10px #0001}
+h3{color:#075b91;margin-top:0}
+label{display:block;font-weight:bold;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+button{background:#075b91;color:white;border:0;border-radius:7px;padding:12px 18px;margin-top:12px;font-size:15px}
+.secondary{background:#07865c}
+.preview{width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-top:12px}
+.tag{background:#e2eff9;padding:10px;border-radius:8px;margin:8px 0}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Future Homeo Pharmacy</h2>
+<p>SUPER ADMIN CONTROL PANEL</p>
+</header>
+
+<nav>
+<a href="#website">Website</a>
+<a href="#branding">Branding</a>
+<a href="#offers">Offers</a>
+<a href="#columns">Columns</a>
+<a href="#roles">Roles</a>
+</nav>
+
+<main>
+
+<section class="card" id="website">
+<h3>Website Details</h3>
+<label>Website Name</label>
+<input id="siteName" value="Future Homeo Pharmacy">
+
+<label>Website Description</label>
+<textarea id="description">B2B Homeopathy Wholesale Pharmacy</textarea>
+
+<label>Website Tagline</label>
+<input id="tagline" placeholder="Enter your tagline">
+
+<label>Contact Number</label>
+<input id="phone" placeholder="Enter phone number">
+
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter email">
+
+<label>Shop Address</label>
+<textarea id="address" placeholder="Enter complete address"></textarea>
+
+<label>WhatsApp Link</label>
+<input id="whatsapp" placeholder="https://wa.me/91XXXXXXXXXX">
+
+<button onclick="saveSettings()">Save Website Details</button>
+</section>
+
+<section class="card">
+<h3>Website Banner / Poster</h3>
+<label>Upload Banner Image</label>
+<input type="file" accept="image/*" onchange="showBanner(event)">
+<img id="bannerPreview" class="preview" alt="Banner Preview" hidden>
+</section>
+
+<section class="card" id="offers">
+<h3>Offer Plans</h3>
+<label>Offer Name</label>
+<input id="offerName" placeholder="Enter offer name">
+<label>Offer Price</label>
+<input id="offerPrice" type="number" placeholder="Enter price">
+<label>Offer Description</label>
+<textarea id="offerDescription" placeholder="Describe your offer"></textarea>
+<button onclick="addOffer()">Add Offer</button>
+<div id="offerList"></div>
+</section>
+
+<section class="card" id="branding">
+<h3>Website Design Settings</h3>
+<label>Font Style</label>
+<select id="font">
+<option value="Arial">Arial</option>
+<option value="Georgia">Georgia</option>
+<option value="Verdana">Verdana</option>
+<option value="Tahoma">Tahoma</option>
+<option value="Trebuchet MS">Trebuchet MS</option>
+</select>
+
+<label>Font Colour</label>
+<input type="color" id="fontColor" value="#18334b">
+
+<label>Background Colour</label>
+<input type="color" id="bgColor" value="#f1f5f9">
+
+<label>Header Colour</label>
+<input type="color" id="headerColor" value="#075b91">
+
+<button onclick="applyStyle()">Apply Website Style</button>
+</section>
+
+<section class="card" id="columns">
+<h3>Website Column Management</h3>
+<label>New Column Name</label>
+<input id="columnName" placeholder="Enter column name">
+<button onclick="addColumn()">Add Column</button>
+<div id="columnList">
+<div class="tag">Medicine Name</div>
+<div class="tag">MRP</div>
+<div class="tag">Selling Price</div>
+<div class="tag">Stock</div>
+</div>
+</section>
+
+<section class="card" id="roles">
+<h3>User Role Management</h3>
+<div class="tag">SUPER ADMIN – Full Website Control</div>
+<div class="tag">MEDICAL ADMIN – Wholesale Shop Management</div>
+<div class="tag">RETAIL CUSTOMER – Browse and Order</div>
+<p>Role permissions will be configured securely in the backend.</p>
+</section>
+
+</main>
+
+<footer>
+Future Homeo Pharmacy | Super Admin Panel
+</footer>
+
+<script>
+function saveSettings(){
+const data={
+name:siteName.value,
+description:description.value,
+tagline:tagline.value,
+phone:phone.value,
+email:email.value,
+address:address.value,
+whatsapp:whatsapp.value
+};
+localStorage.setItem("futureWebsiteSettings",JSON.stringify(data));
+alert("Demo settings saved!");
+}
+function showBanner(e){
+const file=e.target.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+bannerPreview.src=reader.result;
+bannerPreview.hidden=false;
+};
+reader.readAsDataURL(file);
+}
+function addOffer(){
+if(!offerName.value.trim())return alert("Enter offer name");
+const div=document.createElement("div");
+div.className="tag";
+div.textContent=offerName.value+" - ₹"+offerPrice.value+" - "+offerDescription.value;
+offerList.appendChild(div);
+}
+function applyStyle(){
+document.body.style.fontFamily=font.value;
+document.body.style.color=fontColor.value;
+document.body.style.background=bgColor.value;
+document.querySelector("header").style.background=headerColor.value;
+alert("Demo style applied!");
+}
+function addColumn(){
+const name=columnName.value.trim();
+if(!name)return alert("Enter column name");
+const div=document.createElement("div");
+div.className="tag";
+div.textContent=name;
+columnList.appendChild(div);
+columnName.value="";
+}
+</script>
+</body>
+</html>
